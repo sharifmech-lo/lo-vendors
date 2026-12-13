@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ListOut Vendors</title>
+<meta name="description" content="Products, rates, stock, orders, delivery notes and shop accounts for distributors">
+<meta name="theme-color" content="#1E44B0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LO Vendors">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#1E44B0;overflow:hidden}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#1E44B0}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:5;display:none;gap:10px;align-items:center;background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;font:600 14px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#inst button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<!-- ListOut Vendors as its own phone app. The app itself lives in the ListOut repository at /listout/vendors/ (same site, so the same saved data and login); this page gives it its own name, icon and install. -->
+<iframe id="app" title="ListOut Vendors" allow="clipboard-read; clipboard-write; geolocation; camera; microphone; web-share; fullscreen; autoplay"></iframe>
+<div id="inst" role="status"><span style="flex:1" id="inst-t">Install ListOut Vendors as an app on this phone</span><button id="inst-go" style="background:#f97316;color:#fff">Install</button><button id="inst-x" style="background:#334155;color:#fff" aria-label="Close">✕</button></div>
+<script>
+(function () {
+  var f = document.getElementById('app');
+  f.src = '/listout/vendors/' + location.search + location.hash;
+  // keep the address and the title of the page shown inside
+  f.addEventListener('load', function () { try { var w = f.contentWindow; if (w.document.title) document.title = w.document.title; w.addEventListener('hashchange', function () { history.replaceState(null, '', location.pathname + w.location.hash); }); } catch (e) { } });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var bar = document.getElementById('inst'), shown = false, bip = null;
+  function hide() { bar.style.display = 'none'; try { sessionStorage.setItem('shell_inst_x', '1'); } catch (e) { } }
+  var closed = false; try { closed = sessionStorage.getItem('shell_inst_x') === '1'; } catch (e) { }
+  document.getElementById('inst-x').onclick = hide;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; if (!standalone && !closed) bar.style.display = 'flex'; });
+  document.getElementById('inst-go').onclick = function () { if (bip) { bip.prompt(); bip.userChoice.then(hide, hide); bip = null; } else hide(); };
+  window.addEventListener('appinstalled', hide);
+  if (!standalone && !closed && /iphone|ipad|ipod/i.test(navigator.userAgent)) { document.getElementById('inst-t').textContent = 'To install: tap Share, then Add to Home Screen'; document.getElementById('inst-go').style.display = 'none'; setTimeout(function () { bar.style.display = 'flex'; }, 2500); }
+})();
+</script>
+</body>
+</html>
